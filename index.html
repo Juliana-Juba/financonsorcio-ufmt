@@ -9,7 +9,10 @@
         * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
         body { background: #eef2f7; max-width: 1300px; margin: auto; padding: 20px; }
         h1, h2 { color: #1a3e6f; border-left: 6px solid #ffaa00; padding-left: 15px; margin-top: 0; }
-        .badge-ufmt { background: #0a2f5a; color: white; padding: 5px 15px; border-radius: 30px; display: inline-block; font-size: 0.85rem; margin-bottom: 10px; }
+        .header-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+        .badge-ufmt { background: #0a2f5a; color: white; padding: 5px 15px; border-radius: 30px; display: inline-block; font-size: 0.85rem; }
+        .btn-manual { background: #ffaa33; color: #1a3e6f; border: none; padding: 8px 20px; border-radius: 30px; font-weight: bold; cursor: pointer; transition: 0.2s; font-size: 0.9rem; }
+        .btn-manual:hover { background: #e69900; transform: scale(1.03); }
         .card { background: white; padding: 20px; margin: 20px 0; border-radius: 16px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); }
         .row { display: flex; gap: 20px; flex-wrap: wrap; }
         .col { flex: 1; min-width: 170px; }
@@ -27,13 +30,72 @@
         .footer { text-align: center; font-size: 0.75rem; color: #777; margin-top: 40px; border-top: 1px solid #ddd; padding-top: 20px; }
         small { color: #555; }
         @media (max-width: 700px) { table { font-size: 0.7rem; } th, td { padding: 4px; } }
+
+        /* ===== ESTILOS DO MANUAL (MODAL) ===== */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 9999;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-box {
+            background: white;
+            max-width: 800px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-radius: 20px;
+            padding: 30px 35px;
+            position: relative;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s ease;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .modal-close {
+            position: sticky;
+            top: 0;
+            float: right;
+            background: #1a3e6f;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            font-size: 20px;
+            cursor: pointer;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-close:hover { background: #0e2a4a; }
+        .modal-box h2 { margin-top: 0; border-left-color: #ffaa00; }
+        .modal-box h3 { color: #1a3e6f; margin-top: 20px; }
+        .modal-box ul { padding-left: 20px; }
+        .modal-box li { margin-bottom: 8px; }
+        .modal-box .dica { background: #fff3e0; padding: 10px 15px; border-radius: 10px; border-left: 4px solid #ffaa33; }
+        .modal-box .atencao { background: #fce4e4; padding: 10px 15px; border-radius: 10px; border-left: 4px solid #d32f2f; }
     </style>
 </head>
 <body>
 
-    <h1>📊 FinanConsórcio UFMT</h1>
-    <div class="badge-ufmt">✅ Sistema de Comparação: Financiamento (Price/SAC) vs Consórcio</div>
+    <!-- CABEÇALHO COM BOTÃO DO MANUAL -->
+    <div class="header-actions">
+        <div>
+            <h1 style="margin-bottom: 0;">📊 FinanConsórcio UFMT</h1>
+            <div class="badge-ufmt">✅ Sistema de Comparação: Financiamento (Price/SAC) vs Consórcio</div>
+        </div>
+        <button class="btn-manual" id="abrirManualBtn">📖 Manual do Usuário</button>
+    </div>
 
+    <!-- CARD DE ENTRADA DE DADOS -->
     <div class="card">
         <div class="row">
             <div class="col">
@@ -66,6 +128,7 @@
         </div>
     </div>
 
+    <!-- TABELA FINANCIAMENTO -->
     <div class="card">
         <h2>📋 Financiamento - Tabela de Amortização</h2>
         <div style="overflow-x:auto;">
@@ -80,6 +143,7 @@
         </div>
     </div>
 
+    <!-- COMPARAÇÃO -->
     <div class="card">
         <h2>⚖️ Comparação de Custo Total</h2>
         <div id="comparacaoContainer" class="comparison-box">
@@ -91,6 +155,7 @@
         </p>
     </div>
 
+    <!-- GRÁFICOS -->
     <div class="row">
         <div class="card grafico-container">
             <h2>📉 Evolução do Saldo Devedor</h2>
@@ -107,16 +172,81 @@
         FinanConsórcio UFMT &bull; Educação Financeira com Tecnologia Cidadã
     </div>
 
+    <!-- ===== MODAL DO MANUAL DO USUÁRIO ===== -->
+    <div class="modal-overlay" id="manualModal">
+        <div class="modal-box">
+            <button class="modal-close" id="fecharManualBtn">✕</button>
+            <h2>📖 Manual do Usuário</h2>
+            <p><strong>FinanConsórcio UFMT</strong> é uma ferramenta interativa que compara o custo total de um <strong>financiamento</strong> (nos sistemas Price ou SAC) com o custo de um <strong>consórcio</strong> simplificado.</p>
+
+            <h3>🎯 Objetivo</h3>
+            <p>Auxiliar estudantes, servidores e comunidade em geral a tomar decisões financeiras mais conscientes, visualizando o impacto dos juros e das taxas ao longo do tempo.</p>
+
+            <h3>🖥️ Como usar – passo a passo</h3>
+            <ol>
+                <li><strong>Preencha os campos</strong> com os dados da simulação:</li>
+                <ul>
+                    <li><strong>Valor do bem:</strong> preço à vista (ex: R$ 80.000).</li>
+                    <li><strong>Taxa Juros Financ.:</strong> taxa de juros mensal do financiamento (ex: 1,3% a.m.).</li>
+                    <li><strong>Nº Parcelas:</strong> prazo em meses (ex: 24).</li>
+                    <li><strong>Sistema de Amortização:</strong> escolha <em>Price</em> (prestação fixa) ou <em>SAC</em> (amortização constante).</li>
+                    <li><strong>Taxa Consórcio:</strong> soma da taxa de administração + fundo de reserva (ex: 0,65% a.m.).</li>
+                </ul>
+                <li><strong>Clique em "Calcular e Comparar"</strong>.</li>
+                <li><strong>Analise os resultados:</strong></li>
+                <ul>
+                    <li><strong>Tabela:</strong> mostra mês a mês a prestação, juros, amortização e saldo devedor do financiamento.</li>
+                    <li><strong>Comparativo:</strong> exibe o total pago em cada modalidade, a diferença em reais e destaca a <strong>opção mais barata</strong>.</li>
+                    <li><strong>Gráficos:</strong> evolução do saldo devedor e barras comparativas.</li>
+                </ul>
+            </ol>
+
+            <h3>📌 Entendendo os sistemas</h3>
+            <ul>
+                <li><strong>Price:</strong> prestação fixa durante todo o contrato. Muito usado em financiamento de veículos e imóveis.</li>
+                <li><strong>SAC (Sistema de Amortização Constante):</strong> a amortização é fixa, então as prestações começam maiores e vão diminuindo com o tempo.</li>
+                <li><strong>Consórcio (modelo simplificado):</strong> a prestação é composta pela parcela do valor do bem dividida pelo número de meses, mais a taxa de administração. Não há juros, mas o bem não é entregue de imediato (depende de sorteio ou lance).</li>
+            </ul>
+
+            <h3>💡 Dicas para simulações</h3>
+            <div class="dica">
+                <strong>Experimente variar os valores!</strong> Aumente a taxa de juros para ver o impacto no custo total. Compare Price vs SAC para prazos diferentes. Quanto maior o prazo, maior o efeito dos juros compostos.
+            </div>
+
+            <h3>⚠️ Observações importantes</h3>
+            <div class="atencao">
+                <ul style="margin: 0; padding-left: 20px;">
+                    <li>O consórcio é simulado no <strong>pior cenário</strong> (pagamento de todas as parcelas, sem contemplação antecipada).</li>
+                    <li>O sistema tem caráter <strong>didático</strong> e não substitui uma análise financeira detalhada com correção monetária, seguros e taxas adicionais.</li>
+                    <li>Todo o processamento é feito no seu navegador – nenhum dado é enviado para servidores.</li>
+                </ul>
+            </div>
+
+            <p style="text-align:center; margin-top:20px;">
+                <button class="btn-manual" id="fecharManualBtn2" style="background:#1a3e6f; color:white; padding:10px 30px;">Entendi! Fechar manual</button>
+            </p>
+        </div>
+    </div>
+
     <script>
+        // ===== ABRIR / FECHAR MANUAL =====
+        const modal = document.getElementById('manualModal');
+        document.getElementById('abrirManualBtn').addEventListener('click', () => modal.classList.add('active'));
+        document.getElementById('fecharManualBtn').addEventListener('click', () => modal.classList.remove('active'));
+        document.getElementById('fecharManualBtn2').addEventListener('click', () => modal.classList.remove('active'));
+        // Fechar ao clicar fora do modal
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) modal.classList.remove('active');
+        });
+
+        // ===== LÓGICA DO SISTEMA (cálculo) =====
         document.getElementById('calcularBtn').addEventListener('click', function() {
-            // Captura dos valores
             const PV = parseFloat(document.getElementById('valor').value);
             const taxaJurosPercent = parseFloat(document.getElementById('taxaJuros').value);
             const n = parseInt(document.getElementById('parcelas').value);
             const sistema = document.getElementById('sistema').value;
             const taxaConsorcioPercent = parseFloat(document.getElementById('taxaConsorcio').value);
 
-            // Validação
             if (isNaN(PV) || isNaN(taxaJurosPercent) || isNaN(n) || n <= 0 || PV <= 0 || isNaN(taxaConsorcioPercent)) {
                 alert("Preencha todos os campos com valores numéricos positivos válidos.");
                 return;
@@ -125,16 +255,14 @@
             const iFin = taxaJurosPercent / 100; 
             const taxaConsorcio = taxaConsorcioPercent / 100;
 
-            // 1) CÁLCULO DO FINANCIAMENTO
+            // 1) Financiamento
             let dadosFin = [];
             let totalFin = 0;
             let pmtPrice = 0;
 
             if (sistema === 'price') {
-                // Fórmula Price
-                if (iFin === 0) {
-                    pmtPrice = PV / n;
-                } else {
+                if (iFin === 0) pmtPrice = PV / n;
+                else {
                     const fator = Math.pow(1 + iFin, n);
                     pmtPrice = PV * (iFin * fator) / (fator - 1);
                 }
@@ -144,16 +272,10 @@
                     const amort = pmtPrice - juros;
                     saldo -= amort;
                     if (saldo < 0) saldo = 0;
-                    dadosFin.push({
-                        mes: m,
-                        prestacao: pmtPrice,
-                        juros: juros,
-                        amortizacao: amort,
-                        saldo: saldo
-                    });
+                    dadosFin.push({ mes: m, prestacao: pmtPrice, juros, amortizacao: amort, saldo });
                     totalFin += pmtPrice;
                 }
-            } else { // SAC
+            } else {
                 const amortConst = PV / n;
                 let saldo = PV;
                 for (let m = 1; m <= n; m++) {
@@ -161,22 +283,16 @@
                     const prest = amortConst + juros;
                     saldo -= amortConst;
                     if (saldo < 0) saldo = 0;
-                    dadosFin.push({
-                        mes: m,
-                        prestacao: prest,
-                        juros: juros,
-                        amortizacao: amortConst,
-                        saldo: saldo
-                    });
+                    dadosFin.push({ mes: m, prestacao: prest, juros, amortizacao: amortConst, saldo });
                     totalFin += prest;
                 }
             }
 
-            // 2) CÁLCULO DO CONSÓRCIO (simplificado)
+            // 2) Consórcio
             const prestCons = (PV / n) + (PV * taxaConsorcio);
             const totalCons = prestCons * n;
 
-            // 3) PREENCHER TABELA
+            // 3) Tabela
             const tbody = document.querySelector('#tabelaFinanciamento tbody');
             tbody.innerHTML = '';
             for (let d of dadosFin) {
@@ -191,7 +307,7 @@
                 tbody.appendChild(tr);
             }
 
-            // 4) COMPARAÇÃO
+            // 4) Comparação
             const diff = totalCons - totalFin;
             const melhor = totalFin < totalCons ? "Financiamento" : "Consórcio";
             const corMelhor = totalFin < totalCons ? "#c8e6d9" : "#fff3e0";
@@ -214,7 +330,7 @@
                 </div>
             `;
 
-            // 5) GRÁFICO 1: Saldo devedor
+            // 5) Gráfico Saldo
             const ctx1 = document.getElementById('graficoSaldo').getContext('2d');
             if (window.gSaldo) window.gSaldo.destroy();
             window.gSaldo = new Chart(ctx1, {
@@ -230,15 +346,10 @@
                         tension: 0.3
                     }]
                 },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        tooltip: { callbacks: { label: (ctx) => `R$ ${ctx.raw.toFixed(2)}` } }
-                    }
-                }
+                options: { responsive: true, plugins: { tooltip: { callbacks: { label: (ctx) => `R$ ${ctx.raw.toFixed(2)}` } } } }
             });
 
-            // 6) GRÁFICO 2: Comparação final (barras)
+            // 6) Gráfico Comparação
             const ctx2 = document.getElementById('graficoCompara').getContext('2d');
             if (window.gComp) window.gComp.destroy();
             window.gComp = new Chart(ctx2, {
@@ -252,12 +363,7 @@
                         borderRadius: 8
                     }]
                 },
-                options: {
-                    responsive: true,
-                    plugins: {
-                        tooltip: { callbacks: { label: (ctx) => `R$ ${ctx.raw.toFixed(2)}` } }
-                    }
-                }
+                options: { responsive: true, plugins: { tooltip: { callbacks: { label: (ctx) => `R$ ${ctx.raw.toFixed(2)}` } } } }
             });
         });
     </script>
